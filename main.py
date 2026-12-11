@@ -60,6 +60,15 @@ def validate(line: str) -> list[str]:
     return bad
 
 
+def report(line: str) -> None:
+    """Print a one-line summary of the entry for the build log."""
+    words = line.split()
+    print(f"entry: {len(line)} chars, {len(words)} words, "
+          f"{len(line.encode('utf-8'))} bytes")
+    if "Blocked" in line:
+        print("standup shape: Done / Doing / Blocked present")
+
+
 def main() -> int:
     line = load()
     problems = validate(line)
@@ -67,6 +76,7 @@ def main() -> int:
         for p in problems:
             print(f"invalid: {p}", file=sys.stderr)
         return 1
+    report(line)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(line, encoding="utf-8")
     print(f"wrote {len(line)} chars to {OUT}")
